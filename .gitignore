@@ -12,9 +12,13 @@
 /dist/
 /staging/
 addons/*/bin/
+addons/*/rsrc/
+addons/crystal_integration/
 log/
 scripts/dump_project_nodes.gd
 src/generated/
 godot-version.yml
 *.log
+**/.bind_manifest.json
+**/.lapis_build_*.json
 

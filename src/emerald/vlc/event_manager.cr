@@ -22,10 +22,16 @@ module Emerald
 
       getter handle : LibVLC::EventManager
       @queue : StaticArray(QueuedEvent, 64)
+      {% if flag?(:wasm) || flag?(:wasm32) || flag?(:without_mt) %}
+        alias NativeLock = ::Mutex
+      {% else %}
+        alias NativeLock = ::Thread::Mutex
+      {% end %}
+
       @head : Int32 = 0
       @tail : Int32 = 0
       @count : Int32 = 0
-      @mutex : ::Thread::Mutex
+      @mutex : NativeLock
       @c_callback : LibVLC::EventCallback
       @self_box : Void* = Pointer(Void).null
 
@@ -41,7 +47,7 @@ module Emerald
 
       def initialize(@handle : LibVLC::EventManager)
         @queue = StaticArray(QueuedEvent, 64).new(QueuedEvent.new)
-        @mutex = ::Thread::Mutex.new
+        @mutex = NativeLock.new
 
         # Native C callback trampoline - executes on LibVLC worker threads
         @c_callback = ->(event_ptr : LibVLC::Event*, user_data : Void*) {

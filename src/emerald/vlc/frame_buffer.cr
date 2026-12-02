@@ -13,7 +13,13 @@ module Emerald
         @has_new_frame
       end
 
-      @mutex : ::Thread::Mutex
+      {% if flag?(:wasm) || flag?(:wasm32) || flag?(:without_mt) %}
+        alias NativeLock = ::Mutex
+      {% else %}
+        alias NativeLock = ::Thread::Mutex
+      {% end %}
+
+      @mutex : NativeLock
       @raw_a : Pointer(UInt8) = Pointer(UInt8).null
       @raw_b : Pointer(UInt8) = Pointer(UInt8).null
       @write_ptr : Pointer(UInt8) = Pointer(UInt8).null
@@ -21,7 +27,7 @@ module Emerald
       @size : Int32 = 0
 
       def initialize(@width : UInt32 = 0_u32, @height : UInt32 = 0_u32)
-        @mutex = ::Thread::Mutex.new
+        @mutex = NativeLock.new
         @pitch = @width * 4_u32
         alloc_buffers((@pitch * @height).to_i32)
       end
@@ -38,8 +44,8 @@ module Emerald
 
         @size = sz
         if sz > 0
-          @raw_a = LibC.malloc(sz.to_u64).as(UInt8*)
-          @raw_b = LibC.malloc(sz.to_u64).as(UInt8*)
+          @raw_a = LibC.malloc(LibC::SizeT.new(sz)).as(UInt8*)
+          @raw_b = LibC.malloc(LibC::SizeT.new(sz)).as(UInt8*)
           if !@raw_a.null?
             @raw_a.clear(sz)
           end

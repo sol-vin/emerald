@@ -91,6 +91,10 @@ module Emerald
       # Bootstraps runtime DLL search and plugin environment variables
       def self.setup! : Nil
         return if @@initialized
+        {% if flag?(:wasm) || flag?(:web) || flag?(:android) %}
+          @@initialized = true
+          return
+        {% end %}
 
         if vlc_dir = find_vlc_directory
           {% if flag?(:windows) %}
