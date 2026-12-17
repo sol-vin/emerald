@@ -63,7 +63,7 @@ node ResourceFormatLoaderEmerald < ResourceFormatLoader do
       @@created_by_us = false
 
       return unless was_creator
-      return unless loader && !loader.pointer.null?
+      return unless loader && loader.alive?
 
       rl_ptr = Bridge.get_singleton("ResourceLoader")
       unless rl_ptr.null?
@@ -150,10 +150,10 @@ node ResourceFormatLoaderEmerald < ResourceFormatLoader do
         target_path = orig_path.empty? ? path : orig_path
 
         res = Godot.create(EmeraldMediaResource)
-        if res
+        if res.alive?
           res.file_path = target_path
           res.populate_metadata!
-          Bridge.ret_variant_object(ret, res.pointer)
+          Bridge.ret_variant_object(ret, res.live_pointer)
           res.destroy rescue nil
         else
           Bridge.ret_variant_nil(ret)

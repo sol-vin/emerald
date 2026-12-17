@@ -1,5 +1,5 @@
 name: emerald
-version: 0.1.43
+version: 0.1.44
 
 
 authors:
@@ -13,7 +13,7 @@ crystal: ">= 1.10.0"
 dependencies:
   lapis:
     github: sol-vin/lapis
-    branch: 4.8-rc1
+    branch: 4.8-stable
 
 
 development_dependencies:

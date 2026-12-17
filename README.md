@@ -79,7 +79,7 @@ Add `emerald` to your game's `shard.yml`:
 dependencies:
   lapis:
     github: sol-vin/lapis
-    branch: 4.8-rc1
+    branch: 4.8-stable
   emerald:
     github: sol-vin/emerald
     branch: main
